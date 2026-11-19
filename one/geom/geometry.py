@@ -208,8 +208,19 @@ def gen_capsule_geom(radius=0.05, half_length=0.1, n_segs=32):
 
 def _merge_vs_and_fs(vs, fs, tol=1e-6):
     q = np.round(vs / tol).astype(np.int64)
-    unique_q, inv = np.unique(q, axis=0, return_inverse=True)
-    new_vs = np.zeros((len(unique_q), 3), dtype=np.float32)
+    q -= q.min(axis=0)
+    span = q.max(axis=0) + 1
+    if len(q) and float(span[0]) * float(span[1]) * float(span[2]) < 2.0 ** 62:
+        # rows packed into one int64, mixed radix (keeps the row order of
+        # np.unique(axis=0)): a 1-D unique, ~10x faster
+        key = (q[:, 0] * span[1] + q[:, 1]) * span[2] + q[:, 2]
+        _, inv = np.unique(key, return_inverse=True)
+        n_unique = inv.max() + 1
+    else:
+        unique_q, inv = np.unique(q, axis=0, return_inverse=True)
+        n_unique = len(unique_q)
+    inv = inv.reshape(-1)
+    new_vs = np.zeros((n_unique, 3), dtype=np.float32)
     np.add.at(new_vs, inv, vs)
     counts = np.bincount(inv)
     new_vs /= counts[:, None]

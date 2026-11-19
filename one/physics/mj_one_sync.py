@@ -82,16 +82,30 @@ class MJSynchronizer:
         qx, qy, qz, qw = quat
         data.qpos[qadr + 3:qadr + 7] = [qw, qx, qy, qz]
 
+    @staticmethod
+    def _resolved_qs(mecba, qs):
+        """``qs`` with its mimic joints filled in from their sources, as fk
+        does: ``mecba.qs`` keeps only what was set, and MuJoCo has no
+        constraint tying a mimic joint to its source."""
+        compiled = getattr(mecba, '_compiled', None)
+        if compiled is None or len(qs) != compiled.n_jnts:
+            return qs
+        return compiled.resolve_all_qs(qs)
+
     def push_all_mecba_qpos(self):
         data = self.mj_runtime.data
+        resolved = {}
         for (state, jidx), adr in self._qpos_map.items():
-            data.qpos[adr] = state.qs[jidx]
+            if id(state) not in resolved:
+                resolved[id(state)] = self._resolved_qs(state, state.qs)
+            data.qpos[adr] = resolved[id(state)][jidx]
 
     def push_one_mecba_qpos(self, mecba, qs):
         # qs is the mecba's full per-joint vector (len == n_jnts); only the
         # actuated joints have a qpos address (fixed joints are skipped in the
         # map), so index by the full joint id rather than enumerating qs.
         data = self.mj_runtime.data
+        qs = self._resolved_qs(mecba, qs)
         for (m, jidx), qadr in self._qpos_map.items():
             if m is mecba:
                 data.qpos[qadr] = qs[jidx]

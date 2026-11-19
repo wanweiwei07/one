@@ -27,6 +27,7 @@ class MJCollider:
         self.scene = oss.Scene()
         self._actors = ()
         self._actor_qs_slice = {}
+        self._carried = ()          # mechs mounted on the actors (grippers / hands)
         self._mjenv = None
         self.acm = ()               # cached self-collision excludes (link pairs)
         self._objects = []          # movable objects (tracked for exclude/include)
@@ -63,6 +64,7 @@ class MJCollider:
         self._build(detect_acm=False)
 
     def _build(self, detect_acm):
+        self._find_carried()
         excludes = self._auto_excludes()
         self._mjenv = opme.MJEnv(
             self.scene, margin=self._margin, extra_excludes=excludes or None)
@@ -195,6 +197,10 @@ class MJCollider:
                 actor, actor.quat, actor.pos)
             # joint qpos sync
             self._mjenv.sync.push_one_mecba_qpos(actor, qs[sl])
+        # what the actors carry (a gripper's opening) as it is now -- set
+        # after compile, it would otherwise stay as it was then
+        for mecba in self._carried:
+            self._mjenv.sync.push_one_mecba_qpos(mecba, mecba.qs)
         self._mjenv.sync.push_all_sobj_qpos()
         return self._mjenv.runtime.is_collided()
 
@@ -230,3 +236,11 @@ class MJCollider:
             ndof = len(actor.qs)
             self._actor_qs_slice[actor] = slice(offset, offset + ndof)
             offset += ndof
+        self._find_carried()
+
+    def _find_carried(self):
+        """The mechs mounted on the actors that are not actors themselves:
+        ``is_collided`` pushes their joints from their own ``qs`` each call."""
+        actors = set(map(id, self._actors))
+        self._carried = tuple(mb for mb in self._mounted_mechs()
+                              if id(mb) not in actors)

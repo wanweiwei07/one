@@ -71,26 +71,17 @@ def _save_stl(vs, fs, filename):
             f.write(struct.pack("<H", 0))
 
 
+_STL_RECORD = np.dtype([("normal", "<f4", (3,)), ("vs", "<f4", (3, 3)),
+                        ("attr", "<u2")])   # 50 bytes per triangle
+
+
 def _load_stl_binary(path, tri_count):
-    vs = np.zeros((tri_count * 3, 3), dtype=np.float32)
-    fs = np.zeros((tri_count, 3), dtype=np.int32)
-    with open(path, "rb") as f:
-        f.read(80)  # header
-        f.read(4)  # tri count
-        for i in range(tri_count):
-            f.read(12)  # skip normal
-            # triangle vertices
-            v0 = struct.unpack("<fff", f.read(12))
-            v1 = struct.unpack("<fff", f.read(12))
-            v2 = struct.unpack("<fff", f.read(12))
-            base = i * 3
-            vs[base + 0] = v0
-            vs[base + 1] = v1
-            vs[base + 2] = v2
-            fs[i] = (base + 0, base + 1, base + 2)
-            f.read(2)  # skip attribute bytes
-    return (np.array(vs, dtype=np.float32),
-            np.array(fs, dtype=np.int32))
+    """All triangles in one read (a per-triangle Python loop took ~1 s per
+    600k triangles)."""
+    recs = np.fromfile(path, dtype=_STL_RECORD, count=tri_count, offset=84)
+    vs = np.ascontiguousarray(recs["vs"].reshape(-1, 3), dtype=np.float32)
+    fs = np.arange(tri_count * 3, dtype=np.int32).reshape(-1, 3)
+    return vs, fs
 
 
 def _load_stl_ascii(path):

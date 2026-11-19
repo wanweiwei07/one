@@ -33,3 +33,13 @@ _Dynamixel Protocol 2.0 over a serial (RS485/TTL) port -- no vendor SDK._
 - **class `DynamixelError`** — A bad packet, a timeout, or an error flag reported by the servo.
 - **class `Dynamixel`** — One servo on one serial port.
   - methods: `connect`, `disconnect`, `is_connected`, `ping`, `model_name`, `reboot`, `read`, `write`, `torque`, `set_operating_mode`, `hardware_error`, `clear_hardware_error`, `ticks_to_deg`, `deg_to_ticks`, `present_current_ma`, `wait_until_stopped`
+
+## `one.drivers.tepra`
+_KING JIM TEPRA PRO label printer (SR5900P): print text labels from Python._
+
+- `printers()` — The TEPRA printers the Web Print Service sees.
+- `guess_lang(text)` — 'ja', 'zh' or 'en' for ``text`` (see the module doc).
+- `font_path(lang, bold=False)`
+- `render(text, height_px, font, em_px, line_gap=0.15)` — ``text`` (lines split on ``\n``), black on white, as an 'L' image
+- **class `Tepra`** — A TEPRA on this PC's Windows driver queue ``printer``.
+  - methods: `online`, `status`, `tapes`, `tape_mm`, `print`

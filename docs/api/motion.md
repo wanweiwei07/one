@@ -46,8 +46,9 @@ _Approach / depart motion primitives._
 
 ## `one.motion.probabilistic.post_processor`
 
+- `path_length(path, distance)`
 - **class `PathPostProcessor`**
-  - methods: `shortcut`, `densify`
+  - methods: `shortcut`, `densify`, `tighten`
 
 ## `one.motion.probabilistic.prm`
 _Probabilistic roadmaps._
