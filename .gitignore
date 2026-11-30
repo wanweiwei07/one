@@ -108,3 +108,6 @@ mobileclip*.ts
 # Local tool output
 *.prof
 imgui.ini
+
+# Local documents (slides, figures, latex)
+documents/

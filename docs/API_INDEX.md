@@ -152,6 +152,7 @@ _Geometry container (vertices/faces/normals) and mesh-level helpers used_
 _Mesh file loading: ``load_geometry(path)`` reads STL (ascii/binary) and_
 
 - `load_geometry(path)`
+- `load_dae_parts(path)` — DAE -> [(vs, fs, rgb)], one part per material group, in the file frame.
 
 ## `one.geom.ops2d`
 
@@ -462,6 +463,13 @@ _Time-optimal retiming of a joint waypoint path (Kunz-Stilman style)._
 - `make_solver(name, robot, default_solver)`
 - `rand_active_qs(chain)`
 
+## `one.robots.base.kine.trigo_ik`
+_General 6R analytic IK: elimination (Raghavan-Roth) + DFT + eigenproblems, one variable at a time._
+
+- `eigvals_pencil(A, B)` — finite eigenvalues l of A x = l B x with NumPy only (replaces scipy.linalg.eigvals(A, B)).
+- **class `TrigoIK`** — Analytic IK for any 6R chain (all solutions, up to 16).
+  - methods: `is_applicable`, `chain_to_F`, `select_routes`, `ik_all`, `ik`, `ik_partial`
+
 ## `one.robots.base.kine.ikgeo.rand_py`
 
 - `hat(k)`
@@ -594,6 +602,11 @@ _Time-optimal retiming of a joint waypoint path (Kunz-Stilman style)._
 - **class `L1O6`** — Linx L1 with two dexterous Linkerbot O6 hands mounted on the arm
   - methods: `clone`
 
+## `one.robots.manipulators.abb.irb140.irb140`
+
+- `prepare_mechstruct()` — ABB IRB 140. Kinematics and visual meshes from the abb_irb140_support URDF
+- **class `IRB140`**
+
 ## `one.robots.manipulators.denso.cvr038.cvr038`
 
 - `prepare_mechstruct()`
@@ -627,6 +640,11 @@ _Time-optimal retiming of a joint waypoint path (Kunz-Stilman style)._
 - `prepare_mechstruct()`
 - **class `RS007L`**
 
+## `one.robots.manipulators.kuka.lbr_iiwa14.lbr_iiwa14`
+
+- `prepare_mechstruct()` — KUKA LBR iiwa 14 R820. Visual meshes (coloured DAE) from ROS-Industrial kuka_experimental,
+- **class `LBRiiwa14`**
+
 ## `one.robots.manipulators.openarm.openarm`
 
 - `link(prefix, name, idx, mesh_dir, rgb=ouc.ExtendedColor.DEEP_GRAY)`
@@ -639,15 +657,30 @@ _Time-optimal retiming of a joint waypoint path (Kunz-Stilman style)._
 - **class `OpenArm`**
   - methods: `attach_to`, `detach_from`, `rotmat`, `pos`, `set_pos_rotmat`
 
+## `one.robots.manipulators.tianji.marvin_m6s.marvin_m6s`
+
+- `prepare_mechstruct()` — Tianji (Gento Robotics) Marvin M6-S-CCS-809 V4.0, left arm. Kinematics and meshes from the vendor
+- **class `MarvinM6S`**
+
 ## `one.robots.manipulators.universal_robots.ur3.ur3`
 
 - `prepare_mechstruct()`
 - **class `UR3`**
 
+## `one.robots.manipulators.universal_robots.ur3e.ur3e`
+
+- `prepare_mechstruct()`
+- **class `UR3e`**
+
 ## `one.robots.manipulators.xarm.lite6.lite6`
 
 - `prepare_mechstruct()`
 - **class `Lite6`**
+
+## `one.robots.manipulators.xarm.xarm7.xarm7`
+
+- `prepare_mechstruct()` — UFACTORY xArm7. Visual meshes from xarm_ros, xarm_description/meshes/xarm7/visual (BSD-3);
+- **class `XArm7`**
 
 ## `one.robots.vehicle.xytheta`
 
@@ -721,7 +754,7 @@ _Mesh geometry operations on raw (vertices, faces) arrays: surface_
 ## `one.scene.scene_object`
 
 - **class `SceneObject`**
-  - methods: `from_file`, `attach_to`, `detach_from`, `add_visual`, `add_collision`, `clone`, `set_inertia`, `collision_group`, `collision_affinity`, `is_floating`, `rgb`, `alpha`, `rgba`, `inrtmat`, `com`, `mass`
+  - methods: `from_file`, `attach_to`, `detach_from`, `add_visual`, `add_collision`, `add_collision_from_file`, `clone`, `set_inertia`, `collision_group`, `collision_affinity`, `is_floating`, `rgb`, `alpha`, `rgba`, `inrtmat`, `com`, `mass`
 
 ## `one.scene.scene_object_primitive`
 

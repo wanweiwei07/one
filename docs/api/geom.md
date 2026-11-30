@@ -24,6 +24,7 @@ _Geometry container (vertices/faces/normals) and mesh-level helpers used_
 _Mesh file loading: ``load_geometry(path)`` reads STL (ascii/binary) and_
 
 - `load_geometry(path)`
+- `load_dae_parts(path)` — DAE -> [(vs, fs, rgb)], one part per material group, in the file frame.
 
 ## `one.geom.ops2d`
 

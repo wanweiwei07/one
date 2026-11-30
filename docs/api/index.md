@@ -6,12 +6,12 @@ Browse by subpackage (or see the single-page [API Index](../API_INDEX.md)):
 
 - [`one.collider`](collider.md) — 14 modules, 16 functions, 13 classes
 - [`one.drivers`](drivers.md) — 4 modules, 11 functions, 9 classes
-- [`one.geom`](geom.md) — 7 modules, 23 functions, 0 classes
+- [`one.geom`](geom.md) — 7 modules, 24 functions, 0 classes
 - [`one.grasp`](grasp.md) — 8 modules, 16 functions, 2 classes
 - [`one.manipulation`](manipulation.md) — 4 modules, 2 functions, 4 classes
 - [`one.motion`](motion.md) — 11 modules, 14 functions, 10 classes
 - [`one.physics`](physics.md) — 9 modules, 7 functions, 17 classes
-- [`one.robots`](robots.md) — 41 modules, 70 functions, 46 classes
+- [`one.robots`](robots.md) — 47 modules, 76 functions, 52 classes
 - [`one.scene`](scene.md) — 8 modules, 37 functions, 13 classes
 - [`one.stream`](stream.md) — 1 modules, 7 functions, 0 classes
 - [`one.utils`](utils.md) — 4 modules, 99 functions, 15 classes

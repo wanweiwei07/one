@@ -80,6 +80,13 @@ Prefer these in-house utilities over trimesh / scipy / open3d / fcl. Auto-genera
 - `make_solver(name, robot, default_solver)`
 - `rand_active_qs(chain)`
 
+## `one.robots.base.kine.trigo_ik`
+_General 6R analytic IK: elimination (Raghavan-Roth) + DFT + eigenproblems, one variable at a time._
+
+- `eigvals_pencil(A, B)` — finite eigenvalues l of A x = l B x with NumPy only (replaces scipy.linalg.eigvals(A, B)).
+- **class `TrigoIK`** — Analytic IK for any 6R chain (all solutions, up to 16).
+  - methods: `is_applicable`, `chain_to_F`, `select_routes`, `ik_all`, `ik`, `ik_partial`
+
 ## `one.robots.base.kine.ikgeo.rand_py`
 
 - `hat(k)`
@@ -212,6 +219,11 @@ Prefer these in-house utilities over trimesh / scipy / open3d / fcl. Auto-genera
 - **class `L1O6`** — Linx L1 with two dexterous Linkerbot O6 hands mounted on the arm
   - methods: `clone`
 
+## `one.robots.manipulators.abb.irb140.irb140`
+
+- `prepare_mechstruct()` — ABB IRB 140. Kinematics and visual meshes from the abb_irb140_support URDF
+- **class `IRB140`**
+
 ## `one.robots.manipulators.denso.cvr038.cvr038`
 
 - `prepare_mechstruct()`
@@ -245,6 +257,11 @@ Prefer these in-house utilities over trimesh / scipy / open3d / fcl. Auto-genera
 - `prepare_mechstruct()`
 - **class `RS007L`**
 
+## `one.robots.manipulators.kuka.lbr_iiwa14.lbr_iiwa14`
+
+- `prepare_mechstruct()` — KUKA LBR iiwa 14 R820. Visual meshes (coloured DAE) from ROS-Industrial kuka_experimental,
+- **class `LBRiiwa14`**
+
 ## `one.robots.manipulators.openarm.openarm`
 
 - `link(prefix, name, idx, mesh_dir, rgb=ouc.ExtendedColor.DEEP_GRAY)`
@@ -257,15 +274,30 @@ Prefer these in-house utilities over trimesh / scipy / open3d / fcl. Auto-genera
 - **class `OpenArm`**
   - methods: `attach_to`, `detach_from`, `rotmat`, `pos`, `set_pos_rotmat`
 
+## `one.robots.manipulators.tianji.marvin_m6s.marvin_m6s`
+
+- `prepare_mechstruct()` — Tianji (Gento Robotics) Marvin M6-S-CCS-809 V4.0, left arm. Kinematics and meshes from the vendor
+- **class `MarvinM6S`**
+
 ## `one.robots.manipulators.universal_robots.ur3.ur3`
 
 - `prepare_mechstruct()`
 - **class `UR3`**
 
+## `one.robots.manipulators.universal_robots.ur3e.ur3e`
+
+- `prepare_mechstruct()`
+- **class `UR3e`**
+
 ## `one.robots.manipulators.xarm.lite6.lite6`
 
 - `prepare_mechstruct()`
 - **class `Lite6`**
+
+## `one.robots.manipulators.xarm.xarm7.xarm7`
+
+- `prepare_mechstruct()` — UFACTORY xArm7. Visual meshes from xarm_ros, xarm_description/meshes/xarm7/visual (BSD-3);
+- **class `XArm7`**
 
 ## `one.robots.vehicle.xytheta`
 

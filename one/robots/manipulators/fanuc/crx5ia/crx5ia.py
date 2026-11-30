@@ -42,82 +42,25 @@ def prepare_mechstruct():
     j5_axis = np.array([0.0, -1.0, 0.0], dtype=np.float32)  # -Y
     j6_axis = np.array([-1.0, 0.0, 0.0], dtype=np.float32)  # -X
 
-    # Mesh positions relative to joint frame (from URDF link collision <origin> xyz)
-    # STL files use collision origin, not visual origin.
-    base_mesh_pos = np.array([0.0, 0.0, 0.0], dtype=np.float32)
-    j1_mesh_pos = np.array([0.0, 0.0, -l_base], dtype=np.float32)
-    j2_mesh_pos = np.array([-l_1, 0.0, -l_base], dtype=np.float32)
-    j3_mesh_pos = np.array([-l_1, 0.0, -(l_base + l_2)], dtype=np.float32)
-    j4_mesh_pos = np.array([-l_1, 0.0, -(l_base + l_2 + l_3)], dtype=np.float32)
-    j5_mesh_pos = np.array([-(l_1 + l_4), 0.0, -(l_base + l_2 + l_3)],
-                           dtype=np.float32)
-    # J6 collision origin is "0 0 0" (different from visual origin)
-    j6_mesh_pos = np.array([0.0, 0.0, 0.0], dtype=np.float32)
-
-    # Mesh rotations: collision origin rpy from URDF
-    # Most links have rpy="0 0 -pi/2" for collision, visual has "0 0 0"
-    base_mesh_rpy = (0.0, 0.0, 0.0)
-    j1_mesh_rpy = (0.0, 0.0, -np.pi / 2.0)
-    j2_mesh_rpy = (0.0, 0.0, -np.pi / 2.0)
-    j3_mesh_rpy = (0.0, 0.0, -np.pi / 2.0)
-    j4_mesh_rpy = (0.0, 0.0, -np.pi / 2.0)
-    j5_mesh_rpy = (0.0, 0.0, -np.pi / 2.0)
-    j6_mesh_rpy = (0.0, 0.0, 0.0)
-
-    # FANUC CRX5ia color (approximate FANUC orange)
-    crx_orange = (1.0, 0.4, 0.0)
-    crx_gray = (0.6, 0.6, 0.6)
-
-    # Create links with meshes
-    base_lnk = orbms.Link.from_file(
-        os.path.join(mesh_dir, "base.stl"),
-        collision_type=ouc.CollisionType.MESH,
-        loc_pos=base_mesh_pos,
-        loc_rotmat=oum.rotmat_from_euler(*base_mesh_rpy),
-        rgb=crx_gray,
-    )
-    lnk1 = orbms.Link.from_file(
-        os.path.join(mesh_dir, "j1.stl"),
-        collision_type=ouc.CollisionType.MESH,
-        loc_pos=j1_mesh_pos,
-        loc_rotmat=oum.rotmat_from_euler(*j1_mesh_rpy),
-        rgb=crx_orange,
-    )
-    lnk2 = orbms.Link.from_file(
-        os.path.join(mesh_dir, "j2.stl"),
-        collision_type=ouc.CollisionType.MESH,
-        loc_pos=j2_mesh_pos,
-        loc_rotmat=oum.rotmat_from_euler(*j2_mesh_rpy),
-        rgb=crx_orange,
-    )
-    lnk3 = orbms.Link.from_file(
-        os.path.join(mesh_dir, "j3.stl"),
-        collision_type=ouc.CollisionType.MESH,
-        loc_pos=j3_mesh_pos,
-        loc_rotmat=oum.rotmat_from_euler(*j3_mesh_rpy),
-        rgb=crx_orange,
-    )
-    lnk4 = orbms.Link.from_file(
-        os.path.join(mesh_dir, "j4.stl"),
-        collision_type=ouc.CollisionType.MESH,
-        loc_pos=j4_mesh_pos,
-        loc_rotmat=oum.rotmat_from_euler(*j4_mesh_rpy),
-        rgb=crx_orange,
-    )
-    lnk5 = orbms.Link.from_file(
-        os.path.join(mesh_dir, "j5.stl"),
-        collision_type=ouc.CollisionType.MESH,
-        loc_pos=j5_mesh_pos,
-        loc_rotmat=oum.rotmat_from_euler(*j5_mesh_rpy),
-        rgb=crx_orange,
-    )
-    lnk6 = orbms.Link.from_file(
-        os.path.join(mesh_dir, "j6.stl"),
-        collision_type=ouc.CollisionType.MESH,
-        loc_pos=j6_mesh_pos,
-        loc_rotmat=oum.rotmat_from_euler(*j6_mesh_rpy),
-        rgb=crx_gray,
-    )
+    # Meshes: FANUC's visual DAE (github.com/FANUC-CORPORATION/fanuc_description,
+    # crx5ia/visual), with the file's own material colors. Collision: the convex
+    # hull of each DAE (CVXHULL), built by one; MuJoCo cannot read DAE files.
+    # Mesh positions in the link frame: visual <origin> of crx5ia_urdf_macro.xacro.
+    mesh_pos = {
+        "base": (0.0, 0.0, 0.0),
+        "j1": (0.0, 0.0, -l_base),
+        "j2": (0.0, 0.0, -l_base),
+        "j3": (0.0, 0.0, -(l_base + l_2)),
+        "j4": (0.0, 0.0, -(l_base + l_2)),
+        "j5": (-l_4, 0.0, -(l_base + l_2)),
+        "j6": (-l_4, l_5, -(l_base + l_2)),
+    }
+    base_lnk, lnk1, lnk2, lnk3, lnk4, lnk5, lnk6 = [
+        orbms.Link.from_file(
+            os.path.join(mesh_dir, name + ".dae"),
+            collision_type=ouc.CollisionType.CVXHULL,
+            loc_pos=np.array(pos, dtype=np.float32))
+        for name, pos in mesh_pos.items()]
 
     # Joint limits (from URDF, converted to radians)
     # J1: +/- 200 deg
@@ -216,12 +159,7 @@ def prepare_mechstruct():
                 jnt_l3_l4, jnt_l4_l5, jnt_l5_l6]:
         structure.add_jnt(jnt)
 
-    # Ignore collision between non-adjacent links
-    structure.ignore_collision(base_lnk, lnk2)
-    structure.ignore_collision(lnk1, lnk3)
-    structure.ignore_collision(lnk2, lnk4)
-    structure.ignore_collision(lnk3, lnk5)
-    structure.ignore_collision(lnk4, lnk6)
+    # adjacent links are ignored in compile(); MJCollider's auto ACM adds rest-pose contacts
     structure.compile()
     return structure
 

@@ -4,6 +4,7 @@ import one.utils.math as oum
 import one.robots.base.mech_structure as orbms
 import one.robots.base.tcp as orbt
 import one.robots.base.kine.numik_sel as orbkis
+import one.robots.base.kine.trigo_ik as orbkti
 
 
 class Mounting:
@@ -154,10 +155,12 @@ class MechBase:
         return m
 
     def get_solver(self, chain):
-        """Return the IK solver for ``chain``, lazily building the default
-        numerical (SELIK) solver on first use. A custom solver paired with the
-        chain via ``add_chain(..., solver=...)`` is already in ``_solvers`` and
-        returned directly."""
+        """Return the IK solver for ``chain``, lazily building the default on
+        first use: the general analytic TrigoIK for a chain of 6 revolute joints,
+        the numerical SELIK solver otherwise (TrigoIK also keeps a SELIK solver as
+        its fallback for ik_partial and for degenerate geometry). A custom solver
+        paired with the chain via ``add_chain(..., solver=...)`` is already in
+        ``_solvers`` and returned directly."""
         if chain not in self._solvers:
             # bare data/ only for the unique root->tip chain; multi-tip bodies
             # (e.g. base->left/right hand) would otherwise share one database
@@ -172,7 +175,11 @@ class MechBase:
                     f"{chain.base_lidx}_{chain.tip_lidx}"
                 _data_dir = os.path.join(
                     self.structure.res_dir, "data", f"chain_{label}")
-            self._solvers[chain] = orbkis.SELIKSolver(chain, _data_dir)
+            if orbkti.TrigoIK.is_applicable(chain):
+                self._solvers[chain] = orbkti.TrigoIK(
+                    chain, fallback=lambda c=chain, d=_data_dir: orbkis.SELIKSolver(c, d))
+            else:
+                self._solvers[chain] = orbkis.SELIKSolver(chain, _data_dir)
         return self._solvers[chain]
 
     # ---- chain registry ------------------------------------------------
@@ -183,8 +190,9 @@ class MechBase:
 
         ``solver``: optional callable ``chain -> solver`` (e.g. an analytic
         solver class) that builds this chain's IK solver, paired with the chain
-        right here and built eagerly. Chains without one fall back to the
-        numerical SELIK solver, built lazily on first ik.
+        right here and built eagerly. Chains without one get the default of
+        ``get_solver``, built lazily on first ik: the general analytic TrigoIK for
+        6 revolute joints, the numerical SELIK solver otherwise.
         """
         if name in self._chains:
             raise ValueError(f"Chain already defined: {name}")

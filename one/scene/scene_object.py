@@ -11,16 +11,29 @@ class SceneObject(ossn.SceneNode):
     def from_file(cls, path,
                   loc_rotmat=None, loc_pos=None,  # render model offset
                   collision_type=None, is_floating=False,
-                  rgb=None, alpha=1.0):
-        """only allows changing local pose of the visual model"""
+                  rgb=None, alpha=1.0, auto_make_collision=True):
+        """only allows changing local pose of the visual model.
+        auto_make_collision False: keep collision_type but build no collision
+        from this file (add it with ``add_collision_from_file``)."""
         instance = cls(collision_type=collision_type,
                        is_floating=is_floating)
         instance.file_path = path
-        instance.add_visual(
-            osrm.RenderModel(geom=ogl.load_geometry(path),
-                             rotmat=loc_rotmat, pos=loc_pos,
-                             rgb=rgb, alpha=alpha),
-            auto_make_collision=True)
+        whole = osrm.RenderModel(geom=ogl.load_geometry(path),
+                                 rotmat=loc_rotmat, pos=loc_pos,
+                                 rgb=rgb, alpha=alpha)
+        parts = (ogl.load_dae_parts(path)
+                 if rgb is None and path.lower().endswith(".dae") else [])
+        if len({None if c is None else tuple(c) for _, _, c in parts}) > 1:
+            # multi-colored DAE: one visual per material, collision from the whole mesh
+            for vs, fs, c in parts:
+                instance.add_visual(
+                    osrm.RenderModel(geom=(vs, fs), rotmat=loc_rotmat, pos=loc_pos,
+                                     rgb=c, alpha=alpha),
+                    auto_make_collision=False)
+            if auto_make_collision:
+                instance._auto_make_collision_from_model(whole)
+        else:
+            instance.add_visual(whole, auto_make_collision=auto_make_collision)
         return instance
 
     def __init__(self, collision_type=None, is_floating=False, name=None):
@@ -73,6 +86,16 @@ class SceneObject(ossn.SceneNode):
 
     def add_collision(self, model):
         self.collisions.append(model)
+
+    def add_collision_from_file(self, path, loc_rotmat=None, loc_pos=None):
+        """Collision from a mesh file other than the visual one (e.g. a URDF
+        <collision> mesh), shaped by this object's collision_type exactly like
+        the auto collision of ``from_file`` (use that with
+        auto_make_collision=False). loc_rotmat/loc_pos: the file's pose in the
+        object frame (URDF <collision><origin>)."""
+        m = osrm.RenderModel(geom=ogl.load_geometry(path),
+                             rotmat=loc_rotmat, pos=loc_pos)
+        self._auto_make_collision_from_model(m, file_path=path)
 
     def clone(self, postfix="(clone)"):
         """DOES NOT clone the affiliated scene."""
@@ -183,7 +206,9 @@ class SceneObject(ossn.SceneNode):
             return None
         return self._mass
 
-    def _auto_make_collision_from_model(self, m):
+    def _auto_make_collision_from_model(self, m, file_path=None):
+        """file_path: the file m was read from (default: this object's file)."""
+        file_path = self.file_path if file_path is None else file_path
         if self._collision_type is None:
             print("Auto collision generation skipped for collision_type None.")
             return
@@ -192,12 +217,12 @@ class SceneObject(ossn.SceneNode):
         #           "already exist.")
         #     return
         if self._collision_type == ouc.CollisionType.MESH:
-            shape = osc.MeshCollisionShape(file_path=self.file_path,
+            shape = osc.MeshCollisionShape(file_path=file_path,
                                            geom=m.geom,
                                            rotmat=m.rotmat, pos=m.pos)
         elif self._collision_type == ouc.CollisionType.CVXHULL:
             shape = osc.CvxHullCollisionShape.fit_from_geom(
-                m.geom, m.rotmat, m.pos, file_path=self.file_path)
+                m.geom, m.rotmat, m.pos, file_path=file_path)
         elif self._collision_type == ouc.CollisionType.SPHERE:
             shape = osc.SphereCollisionShape.fit_from_geom(
                 m.geom, m.rotmat, m.pos)

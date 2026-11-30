@@ -1,9 +1,10 @@
 """Mesh file loading: ``load_geometry(path)`` reads STL (ascii/binary) and
-DAE into in-house (vertices, faces) geometry. Use this instead of
+DAE into in-house (vertices, faces) geometry; ``load_dae_parts(path)`` keeps
+the per-material colors of a DAE for display. Use these instead of
 trimesh.load / open3d for reading meshes into the `one` pipeline.
 (URDF/xacro robot assets are loaded by one/robots/base/urdf_loader.)"""
 import os
-import xml
+import xml.etree.ElementTree as ET
 import struct
 import numpy as np
 import one.geom.geometry as osg
@@ -108,45 +109,86 @@ def _load_stl_ascii(path):
 # ==============================
 # DAE Loader
 # ==============================
-def _load_dae(filename):
-    tree = xml.etree.ElementTree.parse(filename)
-    root = tree.getroot()
-    # 1) auto extract namespace from root tag
-    # example tag: "{http://www.collada.org/2005/11/COLLADASchema}COLLADA"
-    tag = root.tag
-    namespace = tag[tag.find("{") + 1: tag.find("}")]
-    ns = {"ns": namespace}
+def load_dae_parts(path):
+    """DAE -> [(vs, fs, rgb)], one part per material group, in the file frame.
 
-    # 2) find float array containing vertex positions
-    def find_positions():
-        # search all <source> elements
-        for src in root.findall(".//ns:source", ns):
-            sid = src.attrib.get("id", "")
-            # only take positions
-            if "positions" in sid.lower():
-                # float_array inside
-                fa = src.find(".//ns:float_array", ns)
-                if fa is None:
-                    raise ValueError("positions source has no float_array")
-                return np.fromstring(fa.text, sep=" ")
-        raise ValueError("positions array not found")
+    For display only: keeps the per-material colors of the file (rgb is the
+    material's diffuse color, or None if it has none). Node transforms of the
+    visual scene are applied. ``load_geometry`` returns the same triangles
+    merged into one geometry (used for collision etc.)."""
+    root = ET.parse(path).getroot()
+    ns = {"c": root.tag[1:root.tag.find("}")]}  # COLLADA namespace
 
-    # 3) find face indices: triangles or polylist
-    def find_indices():
-        # triangles first
-        p = root.find(".//ns:mesh//ns:triangles//ns:p", ns)
-        if p is not None:
-            return np.fromstring(p.text, sep=" ", dtype=np.int32)
-        # fallback: polylist (common in COLLADA)
-        p = root.find(".//ns:mesh//ns:polylist//ns:p", ns)
-        if p is not None:
-            return np.fromstring(p.text, sep=" ", dtype=np.int32)
-        raise ValueError("no triangle/polylist indices found")
+    # material id -> diffuse rgb
+    eff_rgb = {}
+    for eff in root.findall(".//c:effect", ns):
+        c = eff.find(".//c:diffuse/c:color", ns)
+        if c is not None:
+            eff_rgb[eff.attrib["id"]] = np.array(c.text.split(), np.float32)[:3]
+    mat_rgb = {}
+    for m in root.findall(".//c:library_materials/c:material", ns):
+        ie = m.find("c:instance_effect", ns)
+        if ie is not None:
+            mat_rgb[m.attrib["id"]] = eff_rgb.get(ie.attrib["url"].lstrip("#"))
+    # geometry id -> list of (node transform, {material symbol: material id})
+    instances = {}
 
-    floats = find_positions()
-    # reshape to Nx3 vertices
-    vs = floats.reshape((-1, 3)).astype(np.float32)
-    idx = find_indices()
-    fs = idx.reshape((-1, 3))
-    return (np.array(vs, dtype=np.float32),
-            np.array(fs, dtype=np.int32))
+    def walk(node, T):
+        mtx = node.find("c:matrix", ns)
+        if mtx is not None:
+            T = T @ np.array(mtx.text.split(), np.float64).reshape(4, 4)
+        for ig in node.findall("c:instance_geometry", ns):
+            sym = {im.attrib["symbol"]: im.attrib["target"].lstrip("#")
+                   for im in ig.findall(".//c:instance_material", ns)}
+            instances.setdefault(ig.attrib["url"].lstrip("#"), []).append((T, sym))
+        for child in node.findall("c:node", ns):
+            walk(child, T)
+
+    for vscene in root.findall(".//c:library_visual_scenes/c:visual_scene", ns):
+        for node in vscene.findall("c:node", ns):
+            walk(node, np.eye(4))
+    parts = []
+    for geom in root.findall(".//c:library_geometries/c:geometry", ns):
+        mesh = geom.find("c:mesh", ns)
+        if mesh is None:
+            continue
+        src = {s.attrib["id"]: s for s in mesh.findall("c:source", ns)}
+        vin = mesh.find("c:vertices/c:input[@semantic='POSITION']", ns)
+        vs = np.array(src[vin.attrib["source"].lstrip("#")].find("c:float_array", ns).text.split(),
+                      np.float64).reshape(-1, 3)
+        groups = []  # (faces, material symbol)
+        for prim in mesh.findall("c:triangles", ns) + mesh.findall("c:polylist", ns):
+            p = prim.find("c:p", ns)
+            if p is None or not p.text:
+                continue
+            ins = prim.findall("c:input", ns)
+            stride = max(int(i.attrib.get("offset", 0)) for i in ins) + 1
+            off = next(int(i.attrib.get("offset", 0)) for i in ins if i.attrib["semantic"] == "VERTEX")
+            idx = np.array(p.text.split(), np.int64).reshape(-1, stride)[:, off]
+            vc = prim.find("c:vcount", ns)
+            if vc is None:  # triangles
+                fs = idx.reshape(-1, 3)
+            else:  # polylist: fan-triangulate each polygon
+                counts = np.array(vc.text.split(), np.int64)
+                starts = np.concatenate(([0], np.cumsum(counts)[:-1]))
+                fs = np.array([(idx[s], idx[s + k], idx[s + k + 1])
+                               for s, n in zip(starts, counts) for k in range(1, n - 1)], np.int64)
+            groups.append((fs, prim.attrib.get("material")))
+        for T, sym in instances.get(geom.attrib["id"], [(np.eye(4), {})]):
+            tvs = (vs @ T[:3, :3].T + T[:3, 3]).astype(np.float32)
+            for fs, msym in groups:
+                parts.append((tvs, fs.astype(np.int32), mat_rgb.get(sym.get(msym, msym))))
+    if not parts:
+        raise ValueError(f"no triangle/polylist geometry found in {path}")
+    return parts
+
+
+def _load_dae(path):
+    """All parts of ``load_dae_parts`` merged into one (vs, fs)."""
+    vs_list, fs_list, n = [], [], 0
+    for vs, fs, _ in load_dae_parts(path):
+        vs_list.append(vs)
+        fs_list.append(fs + n)
+        n += len(vs)
+    return (np.concatenate(vs_list).astype(np.float32),
+            np.concatenate(fs_list).astype(np.int32))
