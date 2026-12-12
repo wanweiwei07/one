@@ -113,6 +113,7 @@ It is recommended to use a virtual environment (e.g., `venv`, `conda`, or simila
 - **scipy** - Spatial transformations (rotations, interpolations) and scientific computing utilities
 - **mujoco** - Physics simulation backend and native collision detection pipeline
 - **pyglet** - OpenGL-based visualization, windowing, and event handling
+- **[ufca-ik](https://github.com/wanweiwei07/ufca_ik)** - Analytic inverse kinematics of 6R chains: all solutions, any geometry (the default IK solver of every 6-joint chain; other chains use the numerical SELIK solver)
 
 ## Quick Start
 

@@ -9,7 +9,7 @@
   需要显示器；而规划/几何/IK 代码本身可以无头运行。
 
 核心依赖（在 `pyproject.toml` 中声明，自动安装）：
-`numpy`、`scipy`、`pyglet`，以及加载器所用的网格/URDF 工具。
+`numpy`、`scipy`、`pyglet`、[`ufca-ik`](https://github.com/wanweiwei07/ufca_ik)（6R 链的解析 IK），以及加载器所用的网格/URDF 工具。
 
 ## 安装
 

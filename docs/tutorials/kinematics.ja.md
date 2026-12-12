@@ -32,6 +32,20 @@
 - 解析的ソルバは *すべて* の分岐を返します。ラウンドトリップは入力構成を
   （関節限界 / ラップの等価性を除いて）サブミリメートルの誤差で復元するはずです。
 
+### IK ソルバ { #ik-solvers }
+
+`robot.ik` はチェーンごとにソルバを選びます（`one/robots/base/kine/`）:
+
+- **回転関節 6 個** — [ufca_ik](https://github.com/wanweiwei07/ufca_ik)（`pip install ufca-ik`、既定ではその
+  コンパイル済み C++ ソルバ）を `ufcaik.UfcaIKSolver` でラップ: 解析解で、
+  任意の 6R 構造に対して *すべて* の解を返します（[論文](https://wanweiwei07.github.io/ufca_ik/ufca_ik.pdf)）。
+- **その他のチェーン**（7 軸アーム、ヒューマノイドの腕 + 胴体チェーンなど）—
+  `selik.SELIKSolver`、数値解: チェーンの作業空間の CVT データベースから
+  初期値を取り、減衰最小二乗法で反復します。
+
+7 軸アームでも、関節を 1 つ現在値に固定すれば ufca_ik を使えます:
+`add_chain(..., solver=lambda c: UfcaIKSolver(c, fallback=...))`。
+
 ## 機構を可視化する { #visualizing-the-mechanism }
 
 `KineVisualizer` は運動学的 **スケルトン**（関節軸を固定子/回転子のシリンダとして、

@@ -31,6 +31,21 @@ Things to notice:
 - Analytic solvers return *all* branches; a roundtrip should recover the input
   configuration (up to joint-limit / wrap equivalence) with sub-millimetre error.
 
+### IK solvers
+
+`robot.ik` picks the solver per chain (`one/robots/base/kine/`):
+
+- **6 revolute joints** — [ufca_ik](https://github.com/wanweiwei07/ufca_ik) (`pip install ufca-ik`, its compiled
+  C++ solver by default), wrapped by `ufcaik.UfcaIKSolver`: analytic, *all*
+  solutions, any 6R geometry
+  ([paper](https://wanweiwei07.github.io/ufca_ik/ufca_ik.pdf)).
+- **Other chains** (7-axis arms, humanoid arm + torso chains, …) —
+  `selik.SELIKSolver`, numerical: damped least squares from seeds in a CVT
+  database of the chain's workspace.
+
+A 7-axis arm can use ufca_ik instead, with one joint held at its current value:
+`add_chain(..., solver=lambda c: UfcaIKSolver(c, fallback=...))`.
+
 ## Visualizing the mechanism
 
 `KineVisualizer` draws the kinematic **skeleton** (joint axes as stator/rotor

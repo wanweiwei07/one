@@ -9,7 +9,8 @@
   needs a display; the planning/geometry/IK code itself runs headless.
 
 Core dependencies (declared in `pyproject.toml`, installed automatically):
-`numpy`, `scipy`, `pyglet`, and the mesh/URDF tooling used by the loaders.
+`numpy`, `scipy`, `pyglet`, [`ufca-ik`](https://github.com/wanweiwei07/ufca_ik) (analytic IK of 6R chains), and the
+mesh/URDF tooling used by the loaders.
 
 ## Install
 

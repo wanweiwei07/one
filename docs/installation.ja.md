@@ -9,7 +9,7 @@
   ディスプレイが必要ですが、計画／幾何／IK のコード自体はヘッドレスで動作します。
 
 コア依存関係（`pyproject.toml` で宣言され、自動的にインストールされます）:
-`numpy`、`scipy`、`pyglet`、およびローダで使用されるメッシュ/URDF ツール群。
+`numpy`、`scipy`、`pyglet`、[`ufca-ik`](https://github.com/wanweiwei07/ufca_ik)（6R チェーンの解析的 IK）、およびローダで使用されるメッシュ/URDF ツール群。
 
 ## インストール
 

@@ -31,6 +31,20 @@
 - 解析求解器返回*所有*分支；一次往返应当恢复出输入
   配置（在关节限位 / 缠绕等价意义下），误差在亚毫米级。
 
+### IK 求解器 { #ik-solvers }
+
+`robot.ik` 按链选择求解器（`one/robots/base/kine/`）：
+
+- **6 个转动关节** —— [ufca_ik](https://github.com/wanweiwei07/ufca_ik)（`pip install ufca-ik`，默认用其编译好的
+  C++ 求解器），由 `ufcaik.UfcaIKSolver` 封装：解析解，返回*所有*解，
+  适用于任意 6R 构型（[论文](https://wanweiwei07.github.io/ufca_ik/ufca_ik.pdf)）。
+- **其他链**（7 轴机械臂、人形机器人的手臂 + 躯干链等）——
+  `selik.SELIKSolver`，数值解：从链工作空间 CVT 数据库中取初值，
+  做阻尼最小二乘迭代。
+
+7 轴机械臂也可以改用 ufca_ik，把一个关节固定在当前值：
+`add_chain(..., solver=lambda c: UfcaIKSolver(c, fallback=...))`。
+
 ## 可视化机构 { #visualizing-the-mechanism }
 
 `KineVisualizer` 绘制运动学**骨架**（关节轴绘为定子/转子
