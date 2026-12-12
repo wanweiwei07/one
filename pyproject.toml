@@ -15,6 +15,7 @@ dependencies = [
     'mujoco',
     'xacro',
     'urdf_parser_py',
+    'ufca-ik',
 ]
 
 [tool.setuptools.packages.find]

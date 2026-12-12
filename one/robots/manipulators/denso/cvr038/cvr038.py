@@ -5,7 +5,6 @@ import one.utils.constant as ouc
 import one.robots.base.mech_structure as orbms
 import one.robots.base.mech_base as orbmb
 from one.manipulation.arm import SingleArmManipulation
-import one.robots.manipulators.denso.cvr038.ik as ormdci
 
 
 def prepare_mechstruct():
@@ -137,8 +136,7 @@ class CVR038(orbmb.MechBase, SingleArmManipulation):
         super().__init__(rotmat=rotmat, pos=pos, is_floating=False)
         c = self.structure.compiled
         # chain + its analytic solver, declared together
-        self.add_chain('main', c.root_lnk, c.tip_lnks[0],
-                       solver=ormdci.CVR038AnalyticIK)
+        self.add_chain('main', c.root_lnk, c.tip_lnks[0])
         self.add_tcp('flange', self.runtime_lnks[-1])
 
 

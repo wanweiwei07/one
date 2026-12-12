@@ -38,7 +38,7 @@ import one.robots.humanoids.linx.l1.l1 as l1                  # noqa: E402
 from one.grasp.serialize import load_grasps, transform_grasps  # noqa: E402
 
 GRASPS_JSON = os.path.join(_THIS, "o6_cylinder_grasps.json")
-CHAIN = 'left_arm'      # left arm only (6-DOF, analytic S456X12); waist frozen
+CHAIN = 'left_arm'      # left arm only (6-DOF, analytic ufca_ik); waist frozen
 PRIMITIVE = 'tripod'     # grasp primitive -- MUST match the one o6planning saved
                         # the JSON with (drives the jaw tcp AND the closing)
 

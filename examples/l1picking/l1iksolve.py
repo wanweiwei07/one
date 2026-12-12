@@ -1,4 +1,4 @@
-"""Interactive IK on the L1 left arm (6-DOF analytic S456X12, waist frozen).
+"""Interactive IK on the L1 left arm (6-DOF analytic ufca_ik, waist frozen).
 
 A movable target frame (default orientation: tcp z pointing DOWN, x pointing
 FORWARD) is driven by the keyboard; each frame we solve IK for the hand's

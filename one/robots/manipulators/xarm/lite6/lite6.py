@@ -5,7 +5,6 @@ import one.utils.constant as ouc
 import one.robots.base.mech_structure as orbms
 import one.robots.base.mech_base as orbmb
 from one.manipulation.arm import SingleArmManipulation
-import one.robots.base.kine.anaik as orbka
 
 
 def prepare_mechstruct():
@@ -147,8 +146,7 @@ class Lite6(orbmb.MechBase, SingleArmManipulation):
     def __init__(self, rotmat=None, pos=None):
         super().__init__(rotmat=rotmat, pos=pos, is_floating=False)
         c = self.structure.compiled
-        self.add_chain('main', c.root_lnk, c.tip_lnks[0],
-                       solver=orbka.S456X12)
+        self.add_chain('main', c.root_lnk, c.tip_lnks[0])
         self.add_tcp('flange', self.runtime_lnks[-1])
 
 

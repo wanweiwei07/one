@@ -5,7 +5,7 @@ import one.utils.constant as ouc
 import one.robots.base.mech_structure as orbms
 import one.robots.base.mech_base as orbmb
 from one.manipulation.arm import SingleArmManipulation
-import one.robots.base.kine.numik_sel as orbkis
+import one.robots.base.kine.selik as orbkis
 
 
 def _inertia_3x3(ixx, ixy, ixz, iyy, iyz, izz):

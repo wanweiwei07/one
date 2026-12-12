@@ -6,7 +6,6 @@ import one.utils.constant as ouc
 import one.robots.base.mech_structure as orbms
 import one.robots.base.mech_base as orbmb
 from one.manipulation.arm import SingleArmManipulation
-import one.robots.manipulators.fanuc.crx5ia.ik as ormfci
 
 
 def prepare_mechstruct():
@@ -175,8 +174,7 @@ class CRX5ia(orbmb.MechBase, SingleArmManipulation):
             rotmat=rotmat, pos=pos, is_floating=False, home_qs=[0, 0, 0, 0, 0, 0]
         )
         c = self.structure.compiled
-        self.add_chain('main', c.root_lnk, c.tip_lnks[0],
-                       solver=ormfci.CRX5iaAnalyticIK)
+        self.add_chain('main', c.root_lnk, c.tip_lnks[0])
         self.add_tcp('flange', self.runtime_lnks[-1])
 
     def ik(self, tgt_pos, tgt_rotmat, chain='main', tcp='flange',

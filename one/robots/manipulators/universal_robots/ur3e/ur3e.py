@@ -3,7 +3,6 @@ import numpy as np
 
 import one.utils.math as oum
 import one.utils.constant as ouc
-import one.robots.base.kine.anaik as orbka
 import one.robots.base.mech_structure as orbms
 import one.robots.base.mech_base as orbmb
 from one.manipulation.arm import SingleArmManipulation
@@ -70,8 +69,7 @@ class UR3e(orbmb.MechBase, SingleArmManipulation):
             home_qs=[0, -np.pi / 2, np.pi / 2, 0, 0, 0]
         )
         c = self.structure.compiled
-        self.add_chain('main', c.root_lnk, c.tip_lnks[0],
-                       solver=orbka.P234X56)
+        self.add_chain('main', c.root_lnk, c.tip_lnks[0])
         self.add_tcp('flange', self.runtime_lnks[-1])
 
 

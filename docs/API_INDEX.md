@@ -417,117 +417,24 @@ _Time-optimal retiming of a joint waypoint path (Kunz-Stilman style)._
 - `load_robot_from_xacro(main_file, base_dir=None, mappings=None)` — Load a robot URDF from a xacro or urdf file.
 - `urdf_to_mechstruct(urdf, urdf_dir, collision_type=None, res_dir=None, mesh_resolver=None)` — Convert a urdf_parser_py URDF (Robot) object into a one MechStruct.
 
-## `one.robots.base.kine.anaik`
-
-- **class `AnaIKBase`** — Analytic IK base class (returns all solutions).
-  - methods: `ik`, `ik_all`, `get_rotmat_from_fk`
-- **class `S456X12`**
-  - methods: `ik_all`
-- **class `P234X56`**
-  - methods: `ik_all`
-
-## `one.robots.base.kine.geoik`
-
-- `is_parallel(h1, h2, eps=1e-06)`
-- `line_line_distance(p1, d1, p2, d2)` — distance between two 3D lines:
-- `line_point_distance(p, l0, d)`
-- `line_line_midpoint(p1, d1, p2, d2, eps=1e-09)`
-- `estimate_wrist_center(o1, h1, o2, h2, o3, h3, eps_intersect=1e-05)`
-- `is_intersecting(p1, d1, p2, d2, eps=1e-05)`
-- `analyze_decomposition(chain, eps_parallel=1e-06, eps_intersect=1e-05)`
-- **class `KineInfo`**
-
 ## `one.robots.base.kine.kinematic_chain`
 
 - **class `KinematicChain`** — get a base_link to tip_link chain
   - methods: `embed_active_qs`, `extract_active_qs`, `n_active_jnts`, `n_jnts`
 
-## `one.robots.base.kine.numik`
+## `one.robots.base.kine.selik`
+_Numerical IK: NumIKSolver (damped least squares from given seeds) and_
 
 - **class `NumIKSolver`** — Solver for one chain
   - methods: `fk`, `ik`, `ik_partial`
-
-## `one.robots.base.kine.numik_sel`
-
 - **class `SELIKSolver`**
   - methods: `build_and_save_cvt_database`, `query_seeds`, `ik`, `ik_partial`
 
-## `one.robots.base.kine.poe_ana_solver`
+## `one.robots.base.kine.ufcaik`
+_IK through ufca_ik (``pip install ufca-ik``): all solutions of a 6R chain,_
 
-- **class `Ana6RSWSolver`**
-  - methods: `ik`
-
-## `one.robots.base.kine.random_ik_test`
-
-- `make_robot(name)`
-- `make_solver(name, robot, default_solver)`
-- `rand_active_qs(chain)`
-
-## `one.robots.base.kine.trigo_ik`
-_General 6R analytic IK: elimination (Raghavan-Roth) + DFT + eigenproblems, one variable at a time._
-
-- `eigvals_pencil(A, B)` — finite eigenvalues l of A x = l B x with NumPy only (replaces scipy.linalg.eigvals(A, B)).
-- **class `TrigoIK`** — Analytic IK for any 6R chain (all solutions, up to 16).
-  - methods: `is_applicable`, `chain_to_F`, `select_routes`, `ik_all`, `ik`, `ik_partial`
-
-## `one.robots.base.kine.ikgeo.rand_py`
-
-- `hat(k)`
-- `rand_angle()`
-- `rand_mat(size=1)`
-- `rand_vec(size=3)`
-- `rand_normal_vec(size=3)`
-- `rand_normal_mat(size=1)`
-- `rand_perp_normal_vec(inp)`
-- `rot(k, theta)`
-
-## `one.robots.base.kine.ikgeo.sp1_lib`
-
-- `sp1_setup(p1, p2, k, theta)`
-- `sp1_run(p1, p2, k, tol=1e-05)`
-- `sp1_setup_LS(p1, p2, k)`
-- `sp1_error(p1, p2, k, theta)`
-
-## `one.robots.base.kine.ikgeo.sp2E_lib`
-
-- `sp2E_setup(p0, p1, p2, k1, k2)`
-- `sp2E_run(p0, p1, p2, k1, k2)`
-- `sp2E_error(p0, p1, p2, k1, k2, theta1, theta2)`
-
-## `one.robots.base.kine.ikgeo.sp2_lib`
-
-- `sp2_setup(p1, p2, k1, k2)`
-- `sp2_setup_LS(p1, p2, k1, k2)`
-- `sp2_run(p1, p2, k1, k2)`
-- `sp2_error(p1, p2, k1, k2, theta1, theta2)`
-
-## `one.robots.base.kine.ikgeo.sp3_lib`
-
-- `sp3_setup(p1, p2, k)`
-- `sp3_setup_LS(p1, p2, k)`
-- `sp3_run(p1, p2, k, d)`
-- `sp3_error(p1, p2, k, d, theta)`
-
-## `one.robots.base.kine.ikgeo.sp4_lib`
-
-- `sp4_setup(p, k, h)`
-- `sp4_setup_LS(p, k, h)`
-- `sp4_run(p, k, h, d)`
-- `sp4_error(p, k, h, d, theta)`
-
-## `one.robots.base.kine.ikgeo.sp5_lib`
-
-- `sp5_setup(p0, p1, p2, p3, k1, k2, k3)`
-- `cone_polynomials(p0_i, k_i, p_i, p_i_s, k2)`
-- `sp5_run(p0, p1, p2, p3, k1, k2, k3)`
-- `sp5_error(p0, p1, p2, p3, k1, k2, k3, theta1, theta2, theta3)`
-
-## `one.robots.base.kine.ikgeo.sp6_lib`
-
-- `sp6_setup(H, K, P)`
-- `solve_2_ellipse_numeric(xm1, xn1, xm2, xn2)`
-- `sp6_run(H, K, P, d1, d2)`
-- `sp6_error(H, K, P, theta1, theta2, d1, d2)`
+- **class `UfcaIKSolver`** — All IK solutions of a 6R chain (or a 7R chain with one joint held).
+  - methods: `is_applicable`, `chain_to_BF`, `ik_all`, `ik`, `ik_partial`
 
 ## `one.robots.end_effectors.ee_mixins`
 
@@ -613,21 +520,11 @@ _General 6R analytic IK: elimination (Raghavan-Roth) + DFT + eigenproblems, one 
 - `cvr038_with_gripper(rotmat=None, pos=None, jaw_width=0.03)` — Convenience factory: CVR038 arm with the stock COBOTTA gripper attached.
 - **class `CVR038`** — 6-DOF single-arm: a MechBase configured with one root->tip chain and a
 
-## `one.robots.manipulators.denso.cvr038.ik.cvr038_analytic_ik`
-
-- **class `CVR038AnalyticIK`** — CVR038 analytic IK (returns all solutions).
-  - methods: `ik_all`
-
 ## `one.robots.manipulators.fanuc.crx5ia.crx5ia`
 
 - `prepare_mechstruct()`
 - **class `CRX5ia`**
   - methods: `ik`
-
-## `one.robots.manipulators.fanuc.crx5ia.ik.crx5ia_analytic_ik`
-
-- **class `CRX5iaAnalyticIK`** — CRX-5iA analytic IK (returns all solutions).
-  - methods: `ik_all`
 
 ## `one.robots.manipulators.franka.fr3.fr3`
 

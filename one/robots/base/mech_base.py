@@ -3,8 +3,8 @@ import numpy as np
 import one.utils.math as oum
 import one.robots.base.mech_structure as orbms
 import one.robots.base.tcp as orbt
-import one.robots.base.kine.numik_sel as orbkis
-import one.robots.base.kine.trigo_ik as orbkti
+import one.robots.base.kine.selik as orbkis
+import one.robots.base.kine.ufcaik as orbku
 
 
 class Mounting:
@@ -156,9 +156,9 @@ class MechBase:
 
     def get_solver(self, chain):
         """Return the IK solver for ``chain``, lazily building the default on
-        first use: the general analytic TrigoIK for a chain of 6 revolute joints,
-        the numerical SELIK solver otherwise (TrigoIK also keeps a SELIK solver as
-        its fallback for ik_partial and for degenerate geometry). A custom solver
+        first use: ufca_ik (all analytic solutions) for a chain of 6 revolute
+        joints, the numerical SELIK solver otherwise, 7-dof arms included
+        (ufca_ik also keeps a SELIK solver as its fallback for ik_partial). A custom solver
         paired with the chain via ``add_chain(..., solver=...)`` is already in
         ``_solvers`` and returned directly."""
         if chain not in self._solvers:
@@ -175,8 +175,8 @@ class MechBase:
                     f"{chain.base_lidx}_{chain.tip_lidx}"
                 _data_dir = os.path.join(
                     self.structure.res_dir, "data", f"chain_{label}")
-            if orbkti.TrigoIK.is_applicable(chain):
-                self._solvers[chain] = orbkti.TrigoIK(
+            if orbku.UfcaIKSolver.is_applicable(chain, dofs=(6,)):
+                self._solvers[chain] = orbku.UfcaIKSolver(
                     chain, fallback=lambda c=chain, d=_data_dir: orbkis.SELIKSolver(c, d))
             else:
                 self._solvers[chain] = orbkis.SELIKSolver(chain, _data_dir)
@@ -191,8 +191,8 @@ class MechBase:
         ``solver``: optional callable ``chain -> solver`` (e.g. an analytic
         solver class) that builds this chain's IK solver, paired with the chain
         right here and built eagerly. Chains without one get the default of
-        ``get_solver``, built lazily on first ik: the general analytic TrigoIK for
-        6 revolute joints, the numerical SELIK solver otherwise.
+        ``get_solver``, built lazily on first ik: ufca_ik for 6 revolute joints,
+        the numerical SELIK solver otherwise (7-dof arms included).
         """
         if name in self._chains:
             raise ValueError(f"Chain already defined: {name}")
@@ -314,6 +314,8 @@ class MechBase:
         tgt_tcp_tf = oum.tf_from_pos_rotmat(tgt_pos, tgt_rotmat)
         tgt_tip_tf = tgt_tcp_tf @ np.linalg.inv(t_tip2tcp)
         solver = self.get_solver(chain)
+        if getattr(solver, 'wants_cur_qs', False):
+            kwargs.setdefault('cur_qs', chain.extract_active_qs(self.qs))
         results = solver.ik(
             root_rotmat=base_tf[:3, :3],
             root_pos=base_tf[:3, 3],

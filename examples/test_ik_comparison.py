@@ -4,7 +4,7 @@ Test to compare analytical vs numerical IK and understand the mismatch.
 import numpy as np
 import one.utils.math as oum
 from one.robots.manipulators.kawasaki.rs007l import rs007l
-from one.robots.base.kinematics.numik_sel import SELIKSolver
+from one.robots.base.kine.selik import SELIKSolver
 
 def test_target(robot, target_wrist, target_orientation_euler=(np.pi, 0, 0)):
     """Test IK for a specific target."""

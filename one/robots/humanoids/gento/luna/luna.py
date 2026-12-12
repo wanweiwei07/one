@@ -38,9 +38,10 @@ def prepare_mechstruct(collision_type=ouc.CollisionType.MESH):
 class Luna(orbmb.MechBase):
     """Gento Luna wheeled humanoid, bare (no end-effectors): a mobile underpan,
     a 6-dof torso (``Gento Luna_Leg_J1..J6``), two 7-dof arms tipping at the
-    ``Arm_[LR]7_Link`` flanges, and a 2-dof head. All chains use the numerical
-    IK solver (7-dof arms, no analytic solver); the 13-dof ``*_arm_torso``
-    chains converge much better with a larger budget, e.g. ``max_iter=50``."""
+    ``Arm_[LR]7_Link`` flanges, and a 2-dof head. The 6-dof torso uses ufca_ik;
+    the arms, the head and the 13-dof ``*_arm_torso`` chains use the numerical
+    IK solver (the ``*_arm_torso`` chains converge much better with a larger
+    budget, e.g. ``max_iter=50``)."""
 
     @classmethod
     def _build_structure(cls):
