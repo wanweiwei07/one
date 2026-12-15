@@ -34,6 +34,15 @@ _CPU triangle-mesh collision detection (numpy/SIMD). create_detector +_
 - **class `CPUDetector`**
   - methods: `detect_collision`, `detect_collision_batch`
 
+## `one.collider.fcl_bvh`
+_CPU triangle-mesh collision detection with an FCL bounding-volume hierarchy._
+
+- `available()` — True when python-fcl can be imported.
+- `create_detector(max_points=200, **_)`
+- `build_batch(items, pairs)`
+- **class `FCLDetector`**
+  - methods: `detect_collision`, `detect_collision_batch`
+
 ## `one.collider.gpu_aabb_collider`
 
 - **class `GPUAABBCollider`** — GPU OBB/SAT collider with full async pipeline optimization.
