@@ -18,5 +18,9 @@ dependencies = [
     'ufca-ik',
 ]
 
+[project.optional-dependencies]
+# exact CPU mesh collision with a BVH (one.collider.fcl_bvh)
+fcl = ['python-fcl']
+
 [tool.setuptools.packages.find]
 include = ['one*']
