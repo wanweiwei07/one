@@ -495,6 +495,12 @@ _IK through ufca_ik (``pip install ufca-ik``): all solutions of a 6R chain,_
 - **class `XHandRight`** — XHand right: a 12-dof dexterous hand as a mountable MechBase EE with the
   - methods: `grasp_spec`, `goto_given_conf`, `rand_conf`
 
+## `one.robots.end_effectors.xm430_pipette.xm430_pipette`
+
+- `prepare_ms()`
+- **class `XM430Pipette`** — A pipette worked by one XM430 servo: the crank drives two four-bars, one
+  - methods: `set_crank`, `eject`, `clone`
+
 ## `one.robots.humanoids.gento.luna.luna`
 
 - `prepare_mechstruct(collision_type=ouc.CollisionType.MESH)` — Load the Gento Luna URDF into a MechStruct, via the shared urdf_loader.
