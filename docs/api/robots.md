@@ -149,6 +149,11 @@ _IK through ufca_ik (``pip install ufca-ik``): all solutions of a 6R chain,_
 - **class `CRX5ia`**
   - methods: `ik`
 
+## `one.robots.manipulators.flexiv.rizon4.rizon4`
+
+- `prepare_mechstruct()` — Flexiv Rizon 4. Kinematics, joint limits and visual meshes from Flexiv's flexiv_description
+- **class `Rizon4`**
+
 ## `one.robots.manipulators.franka.fr3.fr3`
 
 - `prepare_mechstruct()`
