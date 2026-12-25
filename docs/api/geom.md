@@ -6,6 +6,7 @@ Prefer these in-house utilities over trimesh / scipy / open3d / fcl. Auto-genera
 
 - `convex_hull(geom)`
 - `fit_plane_from_pts(pts)`
+- `fit_obb(vs)` — Oriented bounding box of points, tight for boxes and symmetric shapes.
 
 ## `one.geom.geometry`
 _Geometry container (vertices/faces/normals) and mesh-level helpers used_

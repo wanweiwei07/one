@@ -143,6 +143,7 @@ _KING JIM TEPRA PRO label printer (SR5900P): print text labels from Python._
 
 - `convex_hull(geom)`
 - `fit_plane_from_pts(pts)`
+- `fit_obb(vs)` — Oriented bounding box of points, tight for boxes and symmetric shapes.
 
 ## `one.geom.geometry`
 _Geometry container (vertices/faces/normals) and mesh-level helpers used_

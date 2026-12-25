@@ -290,18 +290,12 @@ class OBBCollisionShape(CollisionShape):
     @classmethod
     def fit_from_geom(
             cls, geom, rotmat, pos):
+        # smallest box over hull-face normals (ogf.fit_obb); area-weighted
+        # PCA turned square sections by an arbitrary angle (2026-12-25)
         vs = (rotmat @ geom.vs.T).T + pos
-        fs = geom.fs
-        mean, pcmat = oum.area_weighted_pca(
-            vs, fs)
-        local = (vs - mean) @ pcmat
-        loc_vmin = local.min(axis=0)
-        loc_vmax = local.max(axis=0)
-        half_extents = (loc_vmax - loc_vmin) * 0.5
-        loc_center = (loc_vmin + loc_vmax) * 0.5
-        center = mean + pcmat @ loc_center
+        center, obb_rotmat, half_extents = ogf.fit_obb(vs)
         shape = cls(half_extents=half_extents,
-                    rotmat=pcmat, pos=center)
+                    rotmat=obb_rotmat, pos=center)
         return shape
 
     def __init__(self, half_extents,
