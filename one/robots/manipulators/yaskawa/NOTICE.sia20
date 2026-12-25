@@ -1,0 +1,9 @@
+# Yaskawa Motoman models: sources
+
+- `sia20d/meshes/*.stl` and the joint frames in `sia20d/sia20d.py`: from
+  <https://github.com/harumo11/sia20>, package `sia20_description` (commit 8dbbac9), author harumo.
+  Its `package.xml` declares the licence as BSD; the repository has no licence file.
+  The files were renamed from `.STL` to `.stl`, otherwise unchanged.
+- Joint limits: ROS-Industrial `motoman_sia20d_support` (<https://github.com/ros-industrial/motoman>).
+
+The meshes were exported from Yaskawa's CAD model of the robot.

@@ -511,6 +511,11 @@ _IK through ufca_ik (``pip install ufca-ik``): all solutions of a 6R chain,_
 - **class `XM430Pipette`** — A pipette worked by one XM430 servo: the crank drives two four-bars, one
   - methods: `set_crank`, `eject`, `clone`
 
+## `one.robots.end_effectors.yaskawa.ma1400_torch.ma1400_torch`
+
+- `prepare_mechstruct()` — Arc welding torch of the Yaskawa Motoman MA1400. Mesh (exported from the CAD model) from
+- **class `MA1400Torch`** — Arc welding torch (one rigid body). The root frame is the mounting face, z out of it: mount with the
+
 ## `one.robots.humanoids.gento.luna.luna`
 
 - `prepare_mechstruct(collision_type=ouc.CollisionType.MESH)` — Load the Gento Luna URDF into a MechStruct, via the shared urdf_loader.
@@ -599,6 +604,11 @@ _IK through ufca_ik (``pip install ufca-ik``): all solutions of a 6R chain,_
 
 - `prepare_mechstruct()` — UFACTORY xArm7. Visual meshes from xarm_ros, xarm_description/meshes/xarm7/visual (BSD-3);
 - **class `XArm7`**
+
+## `one.robots.manipulators.yaskawa.sia20d.sia20d`
+
+- `prepare_mechstruct()` — Yaskawa Motoman SIA20D, a seven-axis industrial arm (joints S, L, E, U, R, B, T). Meshes (exported from the
+- **class `SIA20D`**
 
 ## `one.robots.vehicle.xytheta`
 

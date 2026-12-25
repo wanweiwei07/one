@@ -1,0 +1,7 @@
+# Yaskawa Motoman tools: sources
+
+- `ma1400_torch/meshes/torch.stl`: `meshes/ma1400/tip_link.stl` of <https://github.com/kleinma/ma1400_sim>
+  (commit 81e39ee), author Matthew A. Klein, unchanged. Its `package.xml` declares the licence as MIT; the
+  repository has no licence file. The mesh was exported from the CAD model of the MA1400 welding robot.
+- `ma1400_torch/meshes/torch_col_*.stl`: convex hulls of three stretches of that mesh, made for collision checks
+  (see `ma1400_torch.py`).
