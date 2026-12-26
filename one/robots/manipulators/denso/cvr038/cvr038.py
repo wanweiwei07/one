@@ -7,6 +7,19 @@ import one.robots.base.mech_base as orbmb
 from one.manipulation.arm import SingleArmManipulation
 
 
+def _link(mesh_dir, name):
+    """A link of the arm. It collides as the coarse mesh of DENSO's ROS description (meshes/<name>.stl) and is drawn
+    as the fine mesh made from DENSO WAVE's CAD (meshes/visual/<name>.stl, tools/cvr038_cad_to_stl.py) when that file
+    is there, as the coarse one otherwise. Both are in the link's frame."""
+    coarse = os.path.join(mesh_dir, name + ".stl")
+    fine = os.path.join(mesh_dir, "visual", name + ".stl")
+    lnk = orbms.Link.from_file(fine if os.path.exists(fine) else coarse,
+                               collision_type=ouc.CollisionType.MESH, rgb=ouc.ExtendedColor.BEIGE,
+                               auto_make_collision=False)
+    lnk.add_collision_from_file(coarse)
+    return lnk
+
+
 def prepare_mechstruct():
     structure = orbms.MechStruct()
     mesh_dir = structure.default_mesh_dir
@@ -16,42 +29,8 @@ def prepare_mechstruct():
     # denso_robot_descriptions/robots/cobotta/urdf/denso_robot_kinematics.xacro
     # (DAE meshes converted to STL and stored in this folder.)
 
-    # Link meshes
-    base_lnk = orbms.Link.from_file(
-        os.path.join(mesh_dir, "base_link.stl"),
-        collision_type=ouc.CollisionType.MESH,
-        rgb=ouc.ExtendedColor.BEIGE,
-    )
-    lnk1 = orbms.Link.from_file(
-        os.path.join(mesh_dir, "j1.stl"),
-        collision_type=ouc.CollisionType.MESH,
-        rgb=ouc.ExtendedColor.BEIGE,
-    )
-    lnk2 = orbms.Link.from_file(
-        os.path.join(mesh_dir, "j2.stl"),
-        collision_type=ouc.CollisionType.MESH,
-        rgb=ouc.ExtendedColor.BEIGE,
-    )
-    lnk3 = orbms.Link.from_file(
-        os.path.join(mesh_dir, "j3.stl"),
-        collision_type=ouc.CollisionType.MESH,
-        rgb=ouc.ExtendedColor.BEIGE,
-    )
-    lnk4 = orbms.Link.from_file(
-        os.path.join(mesh_dir, "j4.stl"),
-        collision_type=ouc.CollisionType.MESH,
-        rgb=ouc.ExtendedColor.BEIGE,
-    )
-    lnk5 = orbms.Link.from_file(
-        os.path.join(mesh_dir, "j5.stl"),
-        collision_type=ouc.CollisionType.MESH,
-        rgb=ouc.ExtendedColor.BEIGE,
-    )
-    lnk6 = orbms.Link.from_file(
-        os.path.join(mesh_dir, "j6.stl"),
-        collision_type=ouc.CollisionType.MESH,
-        rgb=ouc.ExtendedColor.BEIGE,
-    )
+    base_lnk, lnk1, lnk2, lnk3, lnk4, lnk5, lnk6 = (
+        _link(mesh_dir, name) for name in ("base_link", "j1", "j2", "j3", "j4", "j5", "j6"))
 
     # Cobotta CVR038A1-NV6-NN kinematic layout from official xacro.
     jnt_b_l1 = orbms.Joint(
